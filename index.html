@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- QR Library (qrcodejs - proven to work) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo"><i class="ri-qr-code-line"></i></div>
+                <div>
+                    <h1 class="header-title">QR Studio</h1>
+                    <p class="header-sub">Generador profesional</p>
+                </div>
+            </div>
+            <button class="theme-btn" id="themeToggle" aria-label="Cambiar tema">
+                <i class="ri-sun-line theme-icon-light"></i>
+                <i class="ri-moon-line theme-icon-dark"></i>
+            </button>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <!-- Left: Config -->
+            <section class="card card-config">
+                <div class="card-head">
+                    <div class="card-head-left">
+                        <i class="ri-settings-3-line"></i>
+                        <span>Configuración</span>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <!-- Type selector -->
+                    <div class="section">
+                        <p class="section-label">Tipo de contenido</p>
+                        <div class="type-grid" id="typeTabs">
+                            <button class="type-btn active" data-type="text">
+                                <i class="ri-text"></i><span>Texto</span>
+                            </button>
+                            <button class="type-btn" data-type="url">
+                                <i class="ri-link"></i><span>URL</span>
+                            </button>
+                            <button class="type-btn" data-type="email">
+                                <i class="ri-mail-line"></i><span>Email</span>
+                            </button>
+                            <button class="type-btn" data-type="phone">
+                                <i class="ri-phone-line"></i><span>Teléfono</span>
+                            </button>
+                            <button class="type-btn" data-type="wifi">
+                                <i class="ri-wifi-line"></i><span>WiFi</span>
+                            </button>
+                            <button class="type-btn" data-type="vcard">
+                                <i class="ri-contacts-book-line"></i><span>Contacto</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic fields -->
+                    <div class="section" id="dynamicFields"></div>
+
+                    <!-- Generate Button -->
+                    <button class="gen-btn" id="btnGenerate">
+                        <i class="ri-qr-code-line"></i> Generar Código QR
+                    </button>
+
+                    <hr class="divider">
+
+                    <!-- Compact customization row -->
+                    <div class="customize-row">
+                        <!-- Size -->
+                        <div class="customize-item">
+                            <div class="row-between">
+                                <span class="small-label">Tamaño</span>
+                                <span class="val-badge" id="sizeDisplay">256px</span>
+                            </div>
+                            <input type="range" class="slider" id="qrSize" min="128" max="512" value="256" step="16">
+                        </div>
+
+                        <!-- Error Level -->
+                        <div class="customize-item">
+                            <span class="small-label">Corrección</span>
+                            <div class="level-row" id="errorLevelTabs">
+                                <button class="level-btn" data-level="L" title="7%">L</button>
+                                <button class="level-btn active" data-level="M" title="15%">M</button>
+                                <button class="level-btn" data-level="Q" title="25%">Q</button>
+                                <button class="level-btn" data-level="H" title="30%">H</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colors inline -->
+                    <div class="color-row-compact">
+                        <div class="color-pick-sm" onclick="document.getElementById('colorFg').click()">
+                            <div class="swatch-sm" id="swatchFg" style="background:#000000"></div>
+                            <span>Patrón</span>
+                            <input type="color" id="colorFg" value="#000000">
+                        </div>
+                        <div class="color-pick-sm" onclick="document.getElementById('colorBg').click()">
+                            <div class="swatch-sm" id="swatchBg"
+                                style="background:#FFFFFF; border:1px solid var(--border)"></div>
+                            <span>Fondo</span>
+                            <input type="color" id="colorBg" value="#FFFFFF">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Preview + History -->
+            <section class="card card-preview">
+                <div class="card-head">
+                    <div class="card-head-left">
+                        <i class="ri-eye-line"></i>
+                        <span>Vista Previa</span>
+                    </div>
+                    <span class="status-dot" id="statusDot"></span>
+                </div>
+                <div class="card-body">
+                    <!-- QR Display -->
+                    <div class="qr-area" id="qrDisplay">
+                        <div class="qr-empty" id="qrPlaceholder">
+                            <i class="ri-qr-scan-2-line"></i>
+                            <p>Escribe algo y presiona Generar</p>
+                        </div>
+                        <div class="qr-result" id="qrResult" style="display:none">
+                            <div id="qrOutput"></div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions" id="actionBar" style="display:none">
+                        <button class="act-btn act-primary" id="btnPNG">
+                            <i class="ri-download-2-line"></i> PNG
+                        </button>
+                        <button class="act-btn act-outline" id="btnSVG">
+                            <i class="ri-file-image-line"></i> SVG
+                        </button>
+                        <button class="act-btn act-outline" id="btnCopy">
+                            <i class="ri-clipboard-line"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="history-section">
+                    <div class="card-head card-head-sm">
+                        <div class="card-head-left">
+                            <i class="ri-history-line"></i>
+                            <span>Historial</span>
+                        </div>
+                        <button class="icon-btn" id="btnClearHistory" title="Limpiar">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty">
+                            <p>Sin historial</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toasts" id="toastContainer"></div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/qr-engine.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
